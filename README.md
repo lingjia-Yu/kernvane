@@ -10,6 +10,21 @@ not an official MetaX release and not a fork of the vLLM core repository.
 
 [Performance Dashboard](https://ccf-ai-infra.github.io/kernvane/) | [Publication guide](docs/performance/README.md)
 
+## 开发者入门 · Choose your path
+
+第一次接触 Kernvane？从你想完成的第一件事开始。
+
+| 你的角色 | 第一个任务 | 需要什么 |
+| --- | --- | --- |
+| 初学者 | [读懂一次推理，预览启动命令](docs/start-here.md) | 无需 GPU 或模型权重 |
+| 应用开发者 | [调用已有服务，拿到第一条回复](docs/first-request.md) | 可访问的推理服务 |
+| 模型开发者 | [试跑 Qwen4-35B-A3B](docs/qwen4-start.md) | C550 环境和匹配权重 |
+| 算子开发者 | [从 Qwen4 调用追到原生算子](docs/kernel-start.md) | 阅读源码无需 GPU |
+| 性能工程师 | [复现 Sage-S2.1 发布配置](docs/sage-release.md) | 8 × C550 和 W8A8 权重 |
+
+[**v0.33.0-kernvane.1**](https://github.com/ccf-ai-infra/kernvane/releases/tag/v0.33.0-kernvane.1)
+的性能数据来自 Sage-S2.1-Flash-W8A8。Qwen4 路线用于探索模型适配，尚待实机验证。
+
 ## Contents
 
 - `engine/` — vLLM `v0.33.0` source, pinned at `4ba787e`
