@@ -1,6 +1,6 @@
-# 性能工程师 · 复现 Sage-S2.1 发布配置
+# 04B · 八卡部署 Sage-S2.1
 
-[返回角色导航](../README.md) · [发布原文](https://github.com/ccf-ai-infra/kernvane/releases/tag/v0.33.0-kernvane.1) · [压测流程](developing/production_serving_benchmark.md)
+[入门目录](../README.md) · [发布原文](https://github.com/ccf-ai-infra/kernvane/releases/tag/v0.33.0-kernvane.1) · [压测流程](developing/production_serving_benchmark.md)
 
 **适用条件** · 单节点 8 × MetaX C550、TP8、Sage-S2.1-Flash-W8A8。只有部分资源时，可先用[无卡预览](start-here.md)比较配置。
 
@@ -16,11 +16,11 @@
 
 ## 启动发布版的 Coding Agent 配置
 
-按[构建步骤](qwen4-start.md#2-在匹配的环境构建一次)准备 `f7ccfbb` 的三件套。只执行构建部分，权重使用下方的 Sage 路径。检查设备分配以及[多卡安全要求](developing/metax_c550_kernel_safety.md)。
+按[构建步骤](install.md)准备 `f7ccfbb` 的三个 wheel，沿用[环境准备](setup.md)中设置的 Sage 权重目录。检查设备分配以及[多卡安全要求](developing/metax_c550_kernel_safety.md)。
 
 ```bash
 mx-smi
-export SAGE_DIR=/path/to/Sage-S2.1-Flash-W8A8
+SAGE_DIR="${MODEL_DIR:?Set MODEL_DIR first}"
 python -m vllm_metax.ops._build --all --install
 python tools/kernvane.py serve --model "$SAGE_DIR" --port 8100 \
   --profile sage21-agent-tp8-fast -- --served-model-name sage21-w8a8 \
@@ -34,3 +34,5 @@ python tools/kernvane.py serve --model "$SAGE_DIR" --port 8100 \
 1. 先用 `sage21-agent-tp8` 跑固定的一组代码修改请求，再用 `sage21-agent-tp8-fast` 重跑。每轮正常退出并确认设备释放。
 2. 固定提示词、采样参数、输出上限、并发和缓存状态。先检查输出与错误数，再比较每秒生成 token 数和平均接受长度。
 3. 记录两轮的提交、环境、实际生成长度和重复次数。发布页的 377.1 tok/s 来自单并发、512 token 的文件重构任务。更换语料后应单独报告自己的结果。
+
+**下一步** · [05 调用 API](first-request.md) · [07 对照基线](benchmark.md)

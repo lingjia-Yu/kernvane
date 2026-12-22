@@ -1,6 +1,8 @@
-# 初学者 · 看懂第一次推理
+# 01 · 认识 Kernvane
 
-[返回角色导航](../README.md) · [发布说明](https://github.com/ccf-ai-infra/kernvane/releases/tag/v0.33.0-kernvane.1)
+[入门目录](../README.md) · [发布说明](https://github.com/ccf-ai-infra/kernvane/releases/tag/v0.33.0-kernvane.1)
+
+Kernvane 把 vLLM 引擎、MetaX 后端和 C550 原生算子放在同一个仓库。应用通过 HTTP 发请求，引擎调度生成任务，后端在沐曦 GPU 上执行计算。
 
 **没有沐曦 GPU 也可以完成这一页。** 假设你给编程助手发了一份文件，请它改一个函数。为什么有时等很久才出现第一个字，之后却输出得很快？
 
@@ -33,4 +35,4 @@ python -m venv ../kv-reader
 > 可以请代码 Agent 帮忙读配置  
 > “阅读 tools/kernvane.py 和 docs/developing/serve_profiles.md，逐项解释两个 profile 的差异，列出源码依据。只读文件，不启动服务，不输出环境变量或本机路径。”
 
-**下一步** · 有现成服务就[发送一次请求](first-request.md)，拿到权重和设备后再[尝试 Qwen4](qwen4-start.md)。
+**下一步** · 自己部署请[准备环境](setup.md)。已有服务请[直接调用 API](first-request.md)。
