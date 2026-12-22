@@ -12,22 +12,10 @@ not an official MetaX release and not a fork of the vLLM core repository.
 
 ## 开发者入门 · Getting Started
 
-第一次部署？先确认你有哪种设备和权重。已有推理服务可以直接从第 05 步开始。
-
-| 步骤 | 任务 | 完成标志 |
-| --- | --- | --- |
-| 01 | [认识 Kernvane](docs/start-here.md) | 无需 GPU，读懂一次请求和启动计划 |
-| 02 | [准备环境](docs/setup.md) | 确定模型、代码版本和运行时 |
-| 03 | [构建与安装](docs/install.md) | 核对三个 wheel 的版本 |
-| 04 | [Qwen4-35B-A3B · 单卡入门](docs/qwen4-start.md) 或 [Sage-S2.1 · 八卡进阶](docs/sage-release.md) | 选一个案例，在本机启动服务 |
-| 05 | [调用 API](docs/first-request.md) | 收到第一条生成结果 |
-| 06 | [接入 Agent](docs/agent.md) | 完成一次工具调用和结果回传 |
-| 07 | [测量性能](docs/benchmark.md) | 记录请求耗时，区分冷、热缓存 |
-| 08 | [排查问题](docs/troubleshooting.md) | 定位第一个失败步骤 |
+第一次在沐曦 C550 上准备 Qwen4-35B-A3B 推理环境，请从
+[Qwen4-35B-A3B C550 环境准备](docs/qwen4-c550-setup.md) 开始。
 
 **模型开发者**可先看 [Qwen4 单卡基线 #72](https://github.com/ccf-ai-infra/kernvane/issues/72)，该实验依赖特定权重和额外适配。
-**性能工程师**可从 [Sage 发布配置](docs/sage-release.md) 开始。
-**算子开发者**可直接[跟踪 QSA Prefill 的实现](docs/kernel-start.md)。
 
 ## Contents
 
