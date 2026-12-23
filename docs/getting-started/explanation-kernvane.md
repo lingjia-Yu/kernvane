@@ -1,6 +1,6 @@
 # Explanation · Kernvane 的技术创新与工程难点
 
-本页解释 Kernvane 为什么存在、整体结构是什么、在 MetaX C550 上优化了哪些关键路径，以及这些工作为什么困难。它不提供操作步骤；动手部署请看 [Tutorial](./tutorial-qwen4-c550.md)，处理具体问题请看 [How-to Guide](./how-to-qwen4-c550.md)，文档入口见 [总览](./start-here.md)。
+本页解释 Kernvane 为什么存在、整体结构是什么、在 MetaX C550 上优化了哪些关键路径，以及这些工作为什么困难。它不提供操作步骤；动手部署请看 [Tutorial](./tutorial-qwen4-c550.md)，处理具体问题请看 [How-to Guide](./how-to-qwen4-c550.md)，文档入口见 [总览](./README.md)。
 
 ## 总览与目录
 

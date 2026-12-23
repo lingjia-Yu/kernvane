@@ -2,7 +2,7 @@
 
 这一页带你从源码开始，在一张 MetaX C550 上完成构建、安装、权重准备、服务启动，并发送第一条推理请求。每一步都给出命令、目的和预期输出。
 >
-> 返回：[文档总览](./start-here.md) · 遇到问题：[配置与故障排查](./how-to-qwen4-c550.md) · 想理解原理：[技术原理解释](./explanation-kernvane.md)
+> 返回：[文档总览](./README.md) · 遇到问题：[配置与故障排查](./how-to-qwen4-c550.md) · 想理解原理：[技术原理解释](./explanation-kernvane.md)
 
 ## 总览与目录
 
@@ -21,7 +21,7 @@
 
 **约定：** 只需要复制标有 `bash` 的命令块；`text`、`json` 输出块和表格用于对照，不要粘贴进终端。
 
-> [Issue #72](https://github.com/ccf-ai-infra/kernvane/issues/72) 报告的单卡 Qwen4 数据（489K 冷 Prefill 28.99 s、32 并发峰值 1,134.2 tokens/s 等）是项目参考基线，不是本教程环境的实测成绩。本教程的目标是让系统能回答第一个问题；想了解项目原理可看 [对 Kernvane 的介绍](./start-here.md#about) 和 [技术原理解释](./explanation-kernvane.md)。
+> [Issue #72](https://github.com/ccf-ai-infra/kernvane/issues/72) 报告的单卡 Qwen4 数据（489K 冷 Prefill 28.99 s、32 并发峰值 1,134.2 tokens/s 等）是项目参考基线，不是本教程环境的实测成绩。本教程的目标是让系统能回答第一个问题；想了解项目原理可看 [对 Kernvane 的介绍](./README.md#about) 和 [技术原理解释](./explanation-kernvane.md)。
 
 <a id="phase-0"></a>
 ## Phase 0 · 准备 C550 容器并连接（已有容器可跳过）
@@ -49,14 +49,14 @@
 
 3. 首次连接会显示主机密钥指纹，核对一致后输入 `yes`，再输入刚设置的密码（屏幕不显示字符）。看到类似 `(base) root@容器名:/data#` 的提示符，就进入了远端 Bash。后续所有命令都在这个远端 Bash 中执行。
 
-4. 遇到 `Permission denied` 时核对实例、完整用户名和密码；出现主机密钥变更或 `bad signature` 警告时，先和平台确认主机身份。更详细的记录见[容器准备与登录记录](./qwen4-c550-setup.md)。
+4. 遇到 `Permission denied` 时核对实例、完整用户名和密码；出现主机密钥变更或 `bad signature` 警告时，先和平台确认主机身份。更详细的记录见[容器准备与登录记录](./moark-container-setup.md)。
 
 <a id="phase-1"></a>
 ## Phase 1 · 检查设备、源码和权重需求
 
 ### 1.1 确认容器里的 GPU 与基础环境
 
-下文命令都在同一个 Linux 容器的 Bash 中执行。如果使用模力方舟，可从实例 Web 终端进入；需要从 Windows 通过 SSH 登录时，参见[容器准备记录](./qwen4-c550-setup.md)。
+下文命令都在同一个 Linux 容器的 Bash 中执行。如果使用模力方舟，可从实例 Web 终端进入；需要从 Windows 通过 SSH 登录时，参见[容器准备记录](./moark-container-setup.md)。
 
 先确认 GPU、磁盘和镜像自带的 Python，并记录“出厂状态”，以便判断后面哪些变化来自新建 venv。
 
@@ -968,4 +968,4 @@ print(response.choices[0].message.content)
 
 - 需要启用 CPU KV Offload、MTP、完整 `#72` 配置或处理启动报错：看 [How-to Guide](./how-to-qwen4-c550.md)。
 - 想理解 Kernvane 的架构、主要创新和工程难点：看 [Explanation](./explanation-kernvane.md)。
-- 返回文档入口：[总览](./start-here.md)。
+- 返回文档入口：[总览](./README.md)。

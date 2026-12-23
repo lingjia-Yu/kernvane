@@ -2,7 +2,7 @@
 
 本页假设你已经完成 [第一次部署教程](./tutorial-qwen4-c550.md) 的基础流程，或已经有一个可用的 C550/Kernvane 环境。这里集中解决具体任务：开启完整基线、适配模型配置、排查报错、重启与升级。
 >
-> 返回：[文档总览](./start-here.md) · 第一次部署：[Tutorial](./tutorial-qwen4-c550.md) · 原理说明：[Explanation](./explanation-kernvane.md)
+> 返回：[文档总览](./README.md) · 第一次部署：[Tutorial](./tutorial-qwen4-c550.md) · 原理说明：[Explanation](./explanation-kernvane.md)
 
 ## 总览与目录
 

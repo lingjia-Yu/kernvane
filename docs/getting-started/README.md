@@ -10,6 +10,8 @@ Kernvane 是基于 vLLM、面向沐曦 GPU 优化的大模型推理项目。通�
 
 本教程以 **Qwen4-35B-A3B INT8** 为例，带你完成从源码构建到第一次模型对话的全过程。
 
+**[开始部署 →](./tutorial-qwen4-c550.md)**　·　[配置与排错](./how-to-qwen4-c550.md)　·　[技术原理](./explanation-kernvane.md)
+
 <a id="about"></a>
 ## 认识 Kernvane
 
@@ -110,6 +112,6 @@ Tutorial 中使用 `curl` 请求 `/v1/chat/completions`，本次实际得到的�
 | [Phase 1 · 设备与源码](./tutorial-qwen4-c550.md#phase-1) | 检查 GPU、源码和构建计划，确认权重需求 | `plan` 输出 runtime 与 commit |
 | [Phase 2 · 运行时配置](./tutorial-qwen4-c550.md#phase-2) | 创建 venv，安装指定 PyTorch 和构建依赖，验证 GPU | 输出 `Matmul OK` |
 | [Phase 3 · 编译环境](./tutorial-qwen4-c550.md#phase-3) | 配置 MACA 兼容 CMake 与 `cmake_maca` | `which cmake_maca` 指向 `/data/kernvane-cmake-fix/bin/cmake_maca` |
-| [Phase 4 · 构建与权重](./tutorial-qwen4-c550.md#phase-4) | 构建三个 wheel、安装依赖、下载并适配 INT8 权重 | 日志出现 `compatibility configuration v6 loaded` 与 `Successfully built`；`ModelConfig` 正确识别模型 |
+| [Phase 4 · 构建与权重](./tutorial-qwen4-c550.md#phase-4) | 构建三个 wheel、安装依赖、下载并适配 INT8 权重 | 成功生成三个 wheel 和 `build.json`，安装后 `ModelConfig` 能正确识别模型 |
 | [Phase 5 · 启动服务](./tutorial-qwen4-c550.md#phase-5) | 加载 Qwen4 并启动 API 服务 | `/health` 返回 `HTTP 200` |
 | [Phase 6 · 第一次推理](./tutorial-qwen4-c550.md#phase-6) | 发送 Chat Completion 请求并读取回答 | 收到非空 `content`，`finish_reason=stop` |
