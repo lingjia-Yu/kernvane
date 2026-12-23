@@ -1,6 +1,6 @@
 # How-to Guide · Qwen4-35B-A3B/C550 部署进阶任务
 
-> **文档类型：How-to Guide（任务导向）**。本页假设你已经完成 [Tutorial](./tutorial-qwen4-c550.md) 的基础流程，或已经有一个可用的 C550/Kernvane 环境。这里只讲“要做成一件事”的步骤、命令和验收结果，不展开原理。
+本页假设你已经完成 [第一次部署教程](./tutorial-qwen4-c550.md) 的基础流程，或已经有一个可用的 C550/Kernvane 环境。这里集中解决具体任务：开启完整基线、适配模型配置、排查报错、重启与升级。
 >
 > 返回：[文档总览](./start-here.md) · 第一次部署：[Tutorial](./tutorial-qwen4-c550.md) · 原理说明：[Explanation](./explanation-kernvane.md)
 

@@ -1,8 +1,8 @@
 # Tutorial · 在一张沐曦 C550 上部署 Qwen4-35B-A3B
 
-> **文档类型：Tutorial（学习导向）**。本页带你从源码开始，在一张 MetaX C550 上完成构建、安装、权重准备、服务启动，并发送第一条推理请求。每一步都给出命令、目的和预期输出。
+这一页带你从源码开始，在一张 MetaX C550 上完成构建、安装、权重准备、服务启动，并发送第一条推理请求。每一步都给出命令、目的和预期输出。
 >
-> 返回：[文档总览](./start-here.md) · 遇到问题：[How-to Guide](./how-to-qwen4-c550.md) · 想理解原理：[Explanation](./explanation-kernvane.md)
+> 返回：[文档总览](./start-here.md) · 遇到问题：[配置与故障排查](./how-to-qwen4-c550.md) · 想理解原理：[技术原理解释](./explanation-kernvane.md)
 
 ## 总览与目录
 
