@@ -43,7 +43,7 @@ ps -eo pid,stat,cmd | grep -E 'vllm.entrypoints|EngineCore' | grep -v grep || ec
 mx-smi
 ```
 
-按项目 `AGENTS.md` 的硬件安全规范，优先用 `SIGTERM` 等待进程自行退出（这里最多等约 60 秒），不要对正在执行 GPU kernel 的进程直接 `kill -9`/`pkill -KILL`。确认没有残留进程且 `mx-smi` 显示显存已释放；如果等待后仍未退出，先检查日志和 `mx-smi` 设备状态，并参考 [C550 kernel 安全指南](./developing/metax_c550_kernel_safety.md) 处理。
+按项目 `AGENTS.md` 的硬件安全规范，优先用 `SIGTERM` 等待进程自行退出（这里最多等约 60 秒），不要对正在执行 GPU kernel 的进程直接 `kill -9`/`pkill -KILL`。确认没有残留进程且 `mx-smi` 显示显存已释放；如果等待后仍未退出，先检查日志和 `mx-smi` 设备状态，并参考 [C550 kernel 安全指南](../developing/metax_c550_kernel_safety.md) 处理。
 
 ### 步骤 2：确认 `/dev/shm` 容量
 
@@ -288,7 +288,7 @@ ps -eo pid,stat,cmd | grep -E 'vllm.entrypoints|EngineCore' | grep -v grep || ec
 mx-smi
 ```
 
-按 `AGENTS.md` 的硬件安全规范，优先使用 `SIGTERM` 并等待进程自行退出（最多约 60 秒），避免对正在执行 GPU kernel 的进程使用 `kill -9`。确认没有残留的 `vllm.entrypoints` / `EngineCore` 进程，GPU 显存已释放后再启动新配置；如果仍未退出，先检查日志和 `mx-smi` 设备状态，参考 [C550 kernel 安全指南](./developing/metax_c550_kernel_safety.md)。
+按 `AGENTS.md` 的硬件安全规范，优先使用 `SIGTERM` 并等待进程自行退出（最多约 60 秒），避免对正在执行 GPU kernel 的进程使用 `kill -9`。确认没有残留的 `vllm.entrypoints` / `EngineCore` 进程，GPU 显存已释放后再启动新配置；如果仍未退出，先检查日志和 `mx-smi` 设备状态，参考 [C550 kernel 安全指南](../developing/metax_c550_kernel_safety.md)。
 
 ### 清理 `/dev/shm` 残留
 

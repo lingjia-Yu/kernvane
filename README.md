@@ -13,12 +13,12 @@ not an official MetaX release and not a fork of the vLLM core repository.
 ## 开发者入门 · Getting Started
 
 第一次在沐曦 C550 上部署 Qwen4-35B-A3B，请从
-[Kernvane 开发者文档总览](docs/start-here.md) 开始：
+[Kernvane 开发者文档总览](docs/getting-started/start-here.md) 开始：
 
-- [Tutorial · 从源码到第一条回答](docs/tutorial-qwen4-c550.md)：环境准备、构建、权重适配、单卡启动与首次推理
-- [How-to Guide · 完整基线、配置适配与排错](docs/how-to-qwen4-c550.md)：启用完整基线与常见问题处理
-- [Explanation · Kernvane 的技术创新与工程难点](docs/explanation-kernvane.md)：架构、优化原理与工程挑战
-- [容器准备与登录](docs/qwen4-c550-setup.md)：选择 C550 容器镜像并通过 SSH 连接
+- [Tutorial · 从源码到第一条回答](docs/getting-started/tutorial-qwen4-c550.md)：环境准备、构建、权重适配、单卡启动与首次推理
+- [How-to Guide · 完整基线、配置适配与排错](docs/getting-started/how-to-qwen4-c550.md)：启用完整基线与常见问题处理
+- [Explanation · Kernvane 的技术创新与工程难点](docs/getting-started/explanation-kernvane.md)：架构、优化原理与工程挑战
+- [容器准备与登录](docs/getting-started/qwen4-c550-setup.md)：选择 C550 容器镜像并通过 SSH 连接
 
 **模型开发者**可先看 [Qwen4 单卡基线 #72](https://github.com/ccf-ai-infra/kernvane/issues/72)，该实验依赖特定权重和额外适配。
 

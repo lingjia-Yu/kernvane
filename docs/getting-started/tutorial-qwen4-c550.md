@@ -8,7 +8,6 @@
 
 | 章节 | 内容 | 完成后你会得到 |
 | --- | --- | --- |
-| [准备阶段](#prep) | 认识 Kernvane、明确目标与环境 | 知道要验证什么、需要什么资源 |
 | [Phase 0 · 准备 C550 容器并连接](#phase-0) | 选镜像、设置密码、SSH 登录（已有容器可跳过） | 进入云端的 C550 Linux 终端 |
 | [Phase 1 · 检查设备、源码和权重需求](#phase-1) | `mx-smi`、源码、`plan`、权重容量估算 | 确认 GPU 可用，知道需要 INT8 权重 |
 | [Phase 2 · 创建 PyTorch 环境并验证 GPU](#phase-2) | venv、Torch 2.13、矩阵乘法 | 一个能在 C550 上计算的 Python 环境 |
@@ -22,22 +21,7 @@
 
 **约定：** 只需要复制标有 `bash` 的命令块；`text`、`json` 输出块和表格用于对照，不要粘贴进终端。
 
-<a id="prep"></a>
-## 准备阶段：认识 Kernvane
-
-假设你要给自己的应用接入 Qwen4。用户发来一份很长的文档时，你希望模型尽快读完并开始回答；多人同时提问时，你希望每个人都能持续收到回复。
-
-这两个目标对应推理的两个阶段。**Prefill** 处理输入，长文档会增加这一阶段的工作量；**Decode** 反复生成后续 token，影响回答出现的速度。Kernvane 围绕这两个阶段优化沐曦 GPU 上的推理性能。它把负责任务调度的 vLLM 引擎、对接沐曦 MACA 平台的后端，以及执行具体计算的 GPU 算子放在同一份代码里，让开发者能用配套版本启动服务，再逐项验证优化效果。
-
-仓库里有三个核心产物，必须来自同一个 commit：
-
-| 包 | 目录 | 作用 |
-| --- | --- | --- |
-| `vllm` | `engine/` | 推理引擎和 OpenAI 兼容 API 服务 |
-| `vllm_metax` | 仓库根目录 | 沐曦后端、模型适配和 C550 算子 |
-| `kernvane_kernels` | `packages/kernvane-kernels/` | 独立的 C550 算子包 |
-
-> [Issue #72](https://github.com/ccf-ai-infra/kernvane/issues/72) 报告的单卡 Qwen4 数据（489K 冷 Prefill 28.99 s、32 并发峰值 1,134.2 tokens/s 等）是项目参考基线，不是本教程环境的实测成绩。本教程的目标是让系统能回答第一个问题，性能复测方法见 [How-to Guide](./how-to-qwen4-c550.md) 和 [Explanation](./explanation-kernvane.md)。
+> [Issue #72](https://github.com/ccf-ai-infra/kernvane/issues/72) 报告的单卡 Qwen4 数据（489K 冷 Prefill 28.99 s、32 并发峰值 1,134.2 tokens/s 等）是项目参考基线，不是本教程环境的实测成绩。本教程的目标是让系统能回答第一个问题；想了解项目原理可看 [对 Kernvane 的介绍](./start-here.md#about) 和 [技术原理解释](./explanation-kernvane.md)。
 
 <a id="phase-0"></a>
 ## Phase 0 · 准备 C550 容器并连接（已有容器可跳过）
@@ -950,6 +934,19 @@ print(response.choices[0].message.content)
 
 > [!TIP]
 > 使用云端 GPU 时，请在同一个容器内运行上面的 Python 示例。如果希望从本地电脑访问服务，可以使用 SSH 端口转发。
+
+<a id="faq"></a>
+## 常见问题
+
+完成上面的首次请求后，如果遇到问题，可以按下表定位：
+
+| 问题 | 去哪里看 |
+| --- | --- |
+| 模型报 `qwen4_moe` 不被 transformers 识别 | [如何适配模型配置](./how-to-qwen4-c550.md#config-adapt) |
+| 启用 CPU KV Offload 报 `requires the native NixlConnector` | [如何启用完整基线配置](./how-to-qwen4-c550.md#full-baseline) |
+| `libmpi.so.40` 找不到、CMake 报错、启动很久没日志 | [如何排查常见启动错误](./how-to-qwen4-c550.md#troubleshooting) |
+| 需要停止、重启、清理 `/dev/shm` 或升级 Kernvane | [如何停止、重启和升级服务](./how-to-qwen4-c550.md#lifecycle) |
+| 为什么需要专用 C550 kernel、CPU KV Offload 难在哪里 | [Kernvane 的主要创新与突破难点](./explanation-kernvane.md#innovation) |
 
 <a id="acceptance"></a>
 ## 验收清单

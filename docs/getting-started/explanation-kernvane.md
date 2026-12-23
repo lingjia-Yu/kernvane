@@ -179,11 +179,11 @@ Kernvane 强调区分：
 ## 资料依据与边界
 
 - 项目设计、算子收益、负向证明、profile 和测量方法主要来自仓库文档：
-  - [Kernvane 栈说明](./developing/kernvane_stack.md)
-  - [C550 优化指南](./developing/metax_c550_optimization_guide.md)
-  - [Kernvane kernels RFC](./developing/kernvane_kernels_rfc.md)
-  - [C550 kernel 安全指南](./developing/metax_c550_kernel_safety.md)
-  - [生产服务基准方法](./developing/production_serving_benchmark.md)
-  - [Serve profiles](./developing/serve_profiles.md)
+  - [Kernvane 栈说明](../developing/kernvane_stack.md)
+  - [C550 优化指南](../developing/metax_c550_optimization_guide.md)
+  - [Kernvane kernels RFC](../developing/kernvane_kernels_rfc.md)
+  - [C550 kernel 安全指南](../developing/metax_c550_kernel_safety.md)
+  - [生产服务基准方法](../developing/production_serving_benchmark.md)
+  - [Serve profiles](../developing/serve_profiles.md)
 - Qwen4 单卡基线数据引用自 [Issue #72](https://github.com/ccf-ai-infra/kernvane/issues/72)，其运行环境（MACA `3.10.3.x` / Torch `2.13.0+metax3.10.3.3`、内部 `Qwen4-35B-A3B-Apsara-INT8-MTP1207-exp` 权重、48 档 CUDAGraph）与本次教程环境（MACA `3.9.0.31` / Torch `2.13.0+metax3.10.1.3`、ModelScope `Apsara-Stack/Qwen4-35B-A3B-INT8` 权重）不同。
 - 本次教程在目标容器上实际验证的是：构建、依赖安装、权重下载与 config 适配、简化配置服务启动与第一条请求成功；完整 `#72` 配置只验证到启动和 `/health` 200，没有在本文环境复测性能数字。

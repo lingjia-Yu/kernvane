@@ -10,10 +10,6 @@ Kernvane 是基于 vLLM、面向沐曦 GPU 优化的大模型推理项目。通�
 
 本教程以 **Qwen4-35B-A3B INT8** 为例，带你完成从源码构建到第一次模型对话的全过程。
 
-**[开始部署 →](./tutorial-qwen4-c550.md)**　·　[配置与故障排查 →](./how-to-qwen4-c550.md)　·　[了解技术原理 →](./explanation-kernvane.md)
-
-**本页目录：** [认识 Kernvane](#about) · [完成教程后你将获得](#result) · [开始之前](#prereq) · [部署路线](#roadmap) · [常见问题](#faq) · [验证环境与参考资料](#reference)
-
 <a id="about"></a>
 ## 认识 Kernvane
 
@@ -48,7 +44,6 @@ flowchart TD
 
 进一步了解 [Kernvane 架构与优化原理](./explanation-kernvane.md)。
 
-<a id="result"></a>
 ## 完成教程后你将获得
 
 完成教程后，你将在 GPU 所在的 Linux 环境中启动一个兼容 OpenAI API 的推理服务：地址 `http://127.0.0.1:18000`，模型名 `qwen4-35b-a3b`。
@@ -64,7 +59,6 @@ Tutorial 中使用 `curl` 请求 `/v1/chat/completions`，本次实际得到的�
 > [!TIP]
 > 使用云端 GPU 时，请在同一容器内运行教程示例。如果希望从本地电脑访问服务，可以使用 SSH 端口转发。
 
-<a id="prereq"></a>
 ## 开始之前
 
 | 资源 | 本教程验证配置 |
@@ -93,7 +87,7 @@ Tutorial 中使用 `curl` 请求 `/v1/chat/completions`，本次实际得到的�
 | MACA SDK | 3.9.0.31 |
 | 新建 venv PyTorch | `2.13.0+metax3.10.1.3` |
 | Kernvane 提交 | `0f80501a10b4a6b3b0026a0b365552d56dc60ed9`（上游 main） |
-| 权重 | `Apsara-Stack/Qwen4-35B-A3B-INT8`（ModelScope，33 个分片） |
+| 模型 | `Apsara-Stack/Qwen4-35B-A3B-INT8`（ModelScope，33 个分片，约 79.3 GB） |
 | Kernel provider | `precompiled` |
 
 本次实际验证到：构建并安装三个 Kernvane wheel、安装运行时依赖、下载并校验 INT8 权重、启动简化单卡服务（`/health` 返回 200），以及发送第一条 `/v1/chat/completions` 请求得到回答。完整 Issue #72 配置只验证到启动和 `/health` 返回 200，未重新复测性能数据。
@@ -106,8 +100,9 @@ Tutorial 中使用 `curl` 请求 `/v1/chat/completions`，本次实际得到的�
 > [!WARNING]
 > 请勿直接覆盖镜像中已有的 MACA SDK 和 PyTorch 环境。本教程使用独立 venv 和仓库外的兼容配置；修改依赖或 SDK 前先确认可以回滚。
 
-<a id="roadmap"></a>
-## 部署路线
+## 开始部署
+
+按下面的顺序从 Phase 0 开始。需要启用完整基线配置或排查报错时，查 [配置与故障排查](./how-to-qwen4-c550.md)。
 
 | 阶段 | 你将完成 | 验收标志 |
 | --- | --- | --- |
@@ -118,22 +113,3 @@ Tutorial 中使用 `curl` 请求 `/v1/chat/completions`，本次实际得到的�
 | [Phase 4 · 构建与权重](./tutorial-qwen4-c550.md#phase-4) | 构建三个 wheel、安装依赖、下载并适配 INT8 权重 | 日志出现 `compatibility configuration v6 loaded` 与 `Successfully built`；`ModelConfig` 正确识别模型 |
 | [Phase 5 · 启动服务](./tutorial-qwen4-c550.md#phase-5) | 加载 Qwen4 并启动 API 服务 | `/health` 返回 `HTTP 200` |
 | [Phase 6 · 第一次推理](./tutorial-qwen4-c550.md#phase-6) | 发送 Chat Completion 请求并读取回答 | 收到非空 `content`，`finish_reason=stop` |
-
-<a id="faq"></a>
-## 常见问题
-
-| 问题 | 去哪里看 |
-| --- | --- |
-| 模型报 `qwen4_moe` 不被 transformers 识别 | [如何适配模型配置](./how-to-qwen4-c550.md#config-adapt) |
-| 启用 CPU KV Offload 报 `requires the native NixlConnector` | [如何启用完整基线配置](./how-to-qwen4-c550.md#full-baseline) |
-| `libmpi.so.40` 找不到、CMake 报错、启动很久没日志 | [如何排查常见启动错误](./how-to-qwen4-c550.md#troubleshooting) |
-| 需要停止、重启、清理 `/dev/shm` 或升级 Kernvane | [如何停止、重启和升级服务](./how-to-qwen4-c550.md#lifecycle) |
-| 为什么需要专用 C550 kernel、CPU KV Offload 难在哪里 | [Kernvane 的主要创新与突破难点](./explanation-kernvane.md#innovation) |
-
-<a id="reference"></a>
-## 验证环境与参考资料
-
-- 入口与历史记录：[容器准备与登录记录](./qwen4-c550-setup.md)
-- 项目原理与背景：[Kernvane 栈说明](./developing/kernvane_stack.md)、[C550 优化指南](./developing/metax_c550_optimization_guide.md)、[C550 kernel 安全指南](./developing/metax_c550_kernel_safety.md)
-- 性能参考基线：[Issue #72：单卡 MetaX C550 TP1 Qwen4-35B-A3B 基线](https://github.com/ccf-ai-infra/kernvane/issues/72)。该实验使用不同的 MACA/Torch 版本和特定实验权重，本页面只引用其作为参考，没有在教程环境复测。
-- 项目仓库：[ccf-ai-infra/kernvane](https://github.com/ccf-ai-infra/kernvane)
