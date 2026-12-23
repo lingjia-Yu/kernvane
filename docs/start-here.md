@@ -6,31 +6,52 @@
 ![Model](https://img.shields.io/badge/Model-Qwen4--35B--A3B%20INT8-9475D8)
 ![Status](https://img.shields.io/badge/Status-Verified%20to%20first%20response-45A88B)
 
-Kernvane 是面向沐曦 GPU 的大模型推理性能优化项目。它基于 vLLM，结合 MACA 软件栈与硬件特性，从模型执行、算子实现到显存管理，对大模型推理进行针对性优化。
+Kernvane 是基于 vLLM、面向沐曦 GPU 优化的大模型推理项目。通过硬件适配、算子优化与显存管理，让开发者能够在有限的硬件资源下部署和运行大模型。
 
-当你希望在有限的 GPU 显存下运行更大的模型、处理更长的上下文，或者提高多用户并发推理效率时，Kernvane 提供了一套可以实际部署和验证的解决方案。
-
-本教程将以 **Qwen4-35B-A3B INT8** 为例，带你从一张 C550 开始，完成从源码构建到第一次模型对话的全过程。
+本教程以 **Qwen4-35B-A3B INT8** 为例，带你完成从源码构建到第一次模型对话的全过程。
 
 **[开始部署 →](./tutorial-qwen4-c550.md)**　·　[配置与故障排查 →](./how-to-qwen4-c550.md)　·　[了解技术原理 →](./explanation-kernvane.md)
 
-**本页目录：** [认识 Kernvane](#about) · [最终效果](#result) · [开始之前](#prereq) · [选择你的路径](#paths) · [部署路线](#roadmap) · [常见问题](#faq) · [验证环境与参考资料](#reference)
+**本页目录：** [认识 Kernvane](#about) · [最终效果](#result) · [开始之前](#prereq) · [部署路线](#roadmap) · [常见问题](#faq) · [验证环境与参考资料](#reference)
 
 <a id="about"></a>
 ## 认识 Kernvane
 
-Kernvane 不是一个简单的 vLLM 插件，也不是“把现成 vLLM 装到沐曦卡上”。它把推理引擎、MetaX 后端和 C550 算子放在同一份代码和同一套版本约束里：
+Kernvane 将 vLLM 推理引擎、MetaX 后端与 GPU 算子集成在统一的版本体系中：
 
-- **更完整的硬件适配**：从 CMake/MACA 工具链到私有算子包，再到 C550 上的关键 Prefill/Decode kernel。
-- **更激进的显存管理**：面向单卡 64 GiB 场景支持 INT8 权重、PLE CPU offload、KV cache 量化和 Native CPU KV Offload。
-- **更可复现的工程流程**：`plan` / `build` / `deps` 把引擎、后端、kernel 和运行时版本绑定在一起，构建产物带有 commit 与校验信息。
+| 特性 | 说明 |
+| --- | --- |
+| 面向 MetaX GPU 的硬件适配 | 覆盖 MACA/CMake 工具链、私有算子包，以及 C550 上的关键 Prefill/Decode kernel |
+| 面向有限显存的内存优化 | 支持 INT8 权重、PLE CPU offload、KV cache 量化和 Native CPU KV Offload |
+| 版本锁定与可复现构建 | `plan` / `build` / `deps` 将引擎、后端、kernel 与运行时版本绑定，`build.json` 记录 commit、环境和校验信息 |
 
-想了解架构和关键优化背后的原理，读 [Explanation · Kernvane 的技术创新与工程难点](./explanation-kernvane.md)。
+架构概览（概念示意）：
+
+```mermaid
+flowchart TD
+    A["Application · OpenAI API"] --> B["vLLM Inference Engine"]
+    B --> C["MetaX Backend"]
+    C --> D["Optimized GPU Kernels"]
+    C --> E["Memory Management"]
+    D --> F["MACA Software Stack"]
+    E --> F
+    F --> G["MetaX C550"]
+
+    style A fill:#EAF2FF,stroke:#739CE6,color:#183B70
+    style B fill:#EAF2FF,stroke:#739CE6,color:#183B70
+    style C fill:#F0EBFF,stroke:#9475D8,color:#483080
+    style D fill:#F0EBFF,stroke:#9475D8,color:#483080
+    style E fill:#F0EBFF,stroke:#9475D8,color:#483080
+    style F fill:#E3F5EF,stroke:#45A88B,color:#155D47
+    style G fill:#E3F5EF,stroke:#45A88B,color:#155D47
+```
+
+进一步了解 [Kernvane 架构与优化原理](./explanation-kernvane.md)。
 
 <a id="result"></a>
 ## What you'll build
 
-完成教程后，你将在本机 `http://127.0.0.1:18000` 跑起一个 OpenAI 兼容的 Qwen4 服务，模型名为 `qwen4-35b-a3b`。
+完成教程后，你将在 GPU 所在的 Linux 环境中启动一个兼容 OpenAI API 的推理服务：地址 `http://127.0.0.1:18000`，模型名 `qwen4-35b-a3b`。
 
 Tutorial 中使用 `curl` 实际验证了 `/v1/chat/completions` 接口；在应用里也可以用 OpenAI 客户端访问同一个服务：
 
@@ -46,10 +67,14 @@ response = client.chat.completions.create(
     model="qwen4-35b-a3b",
     messages=[{"role": "user", "content": "你好，请用一句话介绍你自己。"}],
     max_tokens=128,
+    temperature=0,
 )
 
 print(response.choices[0].message.content)
 ```
+
+> [!TIP]
+> 使用云端 GPU 时，请在同一容器内运行上面的示例。如果希望从本地电脑访问服务，可以使用 SSH 端口转发。
 
 本次验证得到的真实回答：
 
@@ -62,15 +87,19 @@ print(response.choices[0].message.content)
 <a id="prereq"></a>
 ## 开始之前
 
-| 资源 | 配置 |
+| 资源 | 本教程验证配置 |
 | --- | --- |
 | GPU | 1 × MetaX C550 |
-| 显存 | 64 GiB |
-| 模型 | Qwen4-35B-A3B INT8 |
-| 权重大小 | 约 79.3 GB |
-| 磁盘 | `/data` 可用空间建议 ≥ 100 GB |
-| 操作环境 | Linux / Bash（模型下载需要访问 ModelScope，依赖安装需要访问沐曦 PyPI 与 PyPI 镜像） |
+| GPU 显存 | 64 GiB HBM |
+| 主机内存 | 256 GiB RAM |
+| 共享内存 | 16 GiB `/dev/shm` |
+| 可用磁盘 | 建议 ≥ 100 GB（`/data`） |
+| 模型权重 | Qwen4-35B-A3B INT8，约 79.3 GB |
+| 操作系统 | Linux / Bash |
+| 网络 | ModelScope、沐曦 PyPI、PyPI 镜像 |
 | 基础知识 | Python 虚拟环境、基础终端操作 |
+
+本表列出实际验证环境，最低硬件配置尚未单独测试。
 
 > [!TIP]
 > 如果你已经拥有可用的 C550 容器和连接方式（Web 终端、SSH、VS Code Remote 等），可以跳过 Phase 0，直接从设备检查开始。
@@ -99,15 +128,6 @@ print(response.choices[0].message.content)
 > [!WARNING]
 > 请勿直接覆盖镜像中已有的 MACA SDK 和 PyTorch 环境。本教程使用独立 venv 和仓库外的兼容配置；修改依赖或 SDK 前先确认可以回滚。
 
-<a id="paths"></a>
-## 选择你的路径
-
-| 你想做什么？ | 入口 |
-| --- | --- |
-| 🚀 **开始第一次部署** | 从准备 GPU 环境开始，在 C550 上运行 Qwen4 并发送第一次推理请求。[开始教程 →](./tutorial-qwen4-c550.md) |
-| 🛠️ **配置与故障排查** | 解决安装与启动问题，调整模型配置，启用完整推理基线。[查看操作指南 →](./how-to-qwen4-c550.md) |
-| 💡 **探索技术原理** | 了解 Kernvane 如何利用沐曦 GPU 的硬件特性优化推理性能。[深入了解 →](./explanation-kernvane.md) |
-
 <a id="roadmap"></a>
 ## 部署路线
 
@@ -116,8 +136,8 @@ print(response.choices[0].message.content)
 | [Phase 0 · 准备容器](./tutorial-qwen4-c550.md#phase-0) | 选择 C550 与镜像，连接容器（已有容器可跳过） | `mx-smi` 显示 `MetaX C550 / Available` |
 | [Phase 1 · 设备与源码](./tutorial-qwen4-c550.md#phase-1) | 检查 GPU、源码和构建计划，确认权重需求 | `plan` 输出 runtime 与 commit |
 | [Phase 2 · 运行时配置](./tutorial-qwen4-c550.md#phase-2) | 创建 venv，安装指定 PyTorch，验证 GPU | 输出 `Matmul OK` |
-| [Phase 3 · 编译环境](./tutorial-qwen4-c550.md#phase-3) | 配置 MACA 兼容 CMake 与 `cmake_maca` | 构建日志出现 `compatibility configuration v6 loaded` |
-| [Phase 4 · 构建与权重](./tutorial-qwen4-c550.md#phase-4) | 构建三个 wheel、安装依赖、下载并适配 INT8 权重 | `Successfully built`，`ModelConfig` 识别模型 |
+| [Phase 3 · 编译环境](./tutorial-qwen4-c550.md#phase-3) | 配置 MACA 兼容 CMake 与 `cmake_maca` | `which cmake_maca` 指向 `/data/kernvane-cmake-fix/bin/cmake_maca` |
+| [Phase 4 · 构建与权重](./tutorial-qwen4-c550.md#phase-4) | 构建三个 wheel、安装依赖、下载并适配 INT8 权重 | 日志出现 `compatibility configuration v6 loaded` 与 `Successfully built`；`ModelConfig` 正确识别模型 |
 | [Phase 5 · 启动服务](./tutorial-qwen4-c550.md#phase-5) | 加载 Qwen4 并启动 API 服务 | `/health` 返回 `HTTP 200` |
 | [Phase 6 · 第一次推理](./tutorial-qwen4-c550.md#phase-6) | 发送 Chat Completion 请求并读取回答 | 收到非空 `content`，`finish_reason=stop` |
 
