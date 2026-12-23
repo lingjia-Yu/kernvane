@@ -37,7 +37,7 @@
 | `vllm_metax` | 仓库根目录 | 沐曦后端、模型适配和 C550 算子 |
 | `kernvane_kernels` | `packages/kernvane-kernels/` | 独立的 C550 算子包 |
 
-> [Issue #72](https://github.com/ccf-ai-infra/kernvane/issues/72) 报告的单卡 Qwen4 数据（489K 冷 Prefill 28.99 s、32 并发峰值 1,134.2 tokens/s 等）是组内参考基线，不是本教程环境的实测成绩。本教程的目标是让系统能回答第一个问题，性能复测方法见 [How-to Guide](./how-to-qwen4-c550.md) 和 [Explanation](./explanation-kernvane.md)。
+> [Issue #72](https://github.com/ccf-ai-infra/kernvane/issues/72) 报告的单卡 Qwen4 数据（489K 冷 Prefill 28.99 s、32 并发峰值 1,134.2 tokens/s 等）是项目参考基线，不是本教程环境的实测成绩。本教程的目标是让系统能回答第一个问题，性能复测方法见 [How-to Guide](./how-to-qwen4-c550.md) 和 [Explanation](./explanation-kernvane.md)。
 
 <a id="phase-0"></a>
 ## Phase 0 · 准备 C550 容器并连接（已有容器可跳过）
@@ -55,7 +55,7 @@
    | 系统 | Ubuntu 24.04.1 LTS，x86_64 |
    | 工作目录 | `/data` |
 
-   平台镜像菜单可能更新；关键是确认：一张 C550 64 GiB、Python 3.12、带 MACA SDK。只有 `/root` 和 `/data` 是持久化目录，统一使用 `/data`；实例销毁时持久化目录也可能清空，重要文件请另存。
+   平台镜像菜单可能更新；关键是确认：一张 C550 64 GiB、Python 3.12、带 MACA SDK。镜像菜单中的 `maca 3.9.0.1010` 是平台镜像标签，容器内 `mx-smi` 实测报告的 `MACA Version` 为 `3.9.0.31`；后续版本以 `mx-smi` 和 `$MACA_PATH/Version.txt` 的输出为准。只有 `/root` 和 `/data` 是持久化目录，统一使用 `/data`；实例销毁时持久化目录也可能清空，重要文件请另存。
 
 2. 在实例列表点击「设置密码」设置容器密码，再点击同一行的 SSH 图标复制完整连接命令（保留用户名中的 `root+vm-` 部分）。在本地 PowerShell 执行，把尖括号内容替换为平台给出的值：
 
@@ -98,22 +98,19 @@ Python 3.12.11
 
 ### 1.2 获取最新源码并读取构建计划
 
-新环境可联网时克隆上游仓库；已有源码则确认当前提交和分支。本教程实测的提交是 `0f80501`。
+新环境可联网时克隆上游仓库；已有源码则确认当前提交和分支。本教程实测的提交是 `0f80501`。建议先固定到该提交，再运行 `plan`，避免上游 main 在你克隆后前进导致输出与教程不一致：
 
 ```bash
 git clone https://github.com/ccf-ai-infra/kernvane.git /data/kernvane
 cd /data/kernvane
 git fetch origin
+git checkout 0f80501a10b4a6b3b0026a0b365552d56dc60ed9
 git rev-parse HEAD
 git status --short
 python tools/kernvane.py plan
 ```
 
-若要固定到本文使用的提交：
-
-```bash
-git checkout 0f80501a10b4a6b3b0026a0b365552d56dc60ed9
-```
+如果 checkout 提示找不到提交，先确认 `git fetch origin` 成功；如果希望跟随最新 main，也可以不 checkout，但要记录自己的 HEAD 并对照后续行为差异。
 
 `plan` 只读取构建锁和检查版本，不安装软件，也不编译。本次 `plan` 输出节选：
 
@@ -151,7 +148,7 @@ git checkout 0f80501a10b4a6b3b0026a0b365552d56dc60ed9
 - PLE/ngram embedding 约 **41.0 GB**（可通过 `--engram-config '{"cpu_offload":true}'` 放到 CPU）；
 - 即使做 PLE offload，剩余权重仍约 **67.7 GiB**，超过 C550 的 64 GiB 显存，无法单卡放下。
 
-因此单卡部署使用 INT8 量化权重。本教程使用队友提供的 ModelScope 版本：
+因此单卡部署使用 INT8 量化权重。本教程使用 ModelScope 上的公开版本：
 
 ```text
 https://www.modelscope.cn/models/Apsara-Stack/Qwen4-35B-A3B-INT8
@@ -180,7 +177,9 @@ python -m venv /data/kernvane-env
 source /data/kernvane-env/bin/activate
 python -m pip install 'torch==2.13.0+metax3.10.1.3' \
   --index-url https://repos.metax-tech.com/r/maca-pypi/simple
-python -m pip install numpy packaging wheel ninja cmake
+cd /data/kernvane
+python -m pip install -r requirements/build.txt \
+  --extra-index-url https://repos.metax-tech.com/r/maca-pypi/simple
 ```
 
 每条命令的作用：
@@ -188,7 +187,7 @@ python -m pip install numpy packaging wheel ninja cmake
 - `python -m venv /data/kernvane-env`：在持久化目录 `/data` 创建隔离环境。
 - `source /data/kernvane-env/bin/activate`：激活 venv；之后的 `python`/`pip` 指向这个环境，这是后续所有安装和构建的前提。
 - `pip install 'torch==2.13.0+metax3.10.1.3'`：从沐曦 PyPI 安装项目锁定的运行时。不要省略 `+metax3.10.1.3`，也不要安装普通 NVIDIA CUDA 版 torch。
-- 第二行安装构建工具：NumPy、packaging、wheel、ninja、cmake。本次安装到 CMake 4.5.1，Phase 3 会使用 `cmake_maca`。
+- `pip install -r requirements/build.txt`：安装项目声明的构建依赖，包括 CMake、ninja、wheel、packaging、`setuptools`、`setuptools-scm`、`setuptools-rust`、`build`、`jinja2`、`regex`、`protobuf` 等。这一步不能省略：Kernvane 构建使用 `--no-build-isolation`，`setup.py` 会直接导入 `setuptools_scm`，引擎构建还需要 `setuptools_rust`；缺少它们会在 Phase 4.1 报缺模块。文件中的 `torch==2.13.0+metax3.10.1.3` 已在上一步安装，会被跳过。
 
 > **注意：这个 venv 没有使用 `--system-site-packages`。** 镜像里为 Torch 2.10 编译的 `mcoplib`、`flash_attn`、`triton` 等在新 venv 不可见，Phase 4.3 会安装与 Torch 2.13 匹配的版本。不要用普通 NVIDIA CUDA 版本覆盖这些包或 Torch。
 
@@ -227,16 +226,20 @@ Matmul OK torch.Size([1024, 1024])
 
 ### 2.3 重新连接容器后恢复终端环境
 
-如果 SSH 断开后重新连接同一容器，可手动恢复：
+如果 SSH 断开后重新连接同一容器，需要把 Phase 3 用到的构建环境也一起恢复，否则中途构建会找不到 `cmake_maca` 或工具链：
 
 ```bash
 source /data/kernvane-env/bin/activate
 export MACA_PATH=/opt/maca
+export CUDA_HOME=$MACA_PATH/tools/cu-bridge
+export CUDA_PATH=$CUDA_HOME
+export CUDA_BIN_PATH=$CUDA_HOME
 export LD_LIBRARY_PATH=/opt/maca/lib:/opt/maca/ompi/lib:/opt/maca/ucx/lib:/opt/mxdriver/lib:$LD_LIBRARY_PATH
-export PATH=/opt/maca/mxgpu_llvm/bin:/opt/maca/ompi/bin:/opt/maca/ucx/bin:/opt/mxdriver/bin:$PATH
+export PATH=/data/kernvane-cmake-fix/bin:$CUDA_HOME/bin:$CUDA_HOME/tools:/opt/maca/mxgpu_llvm/bin:/opt/maca/ompi/bin:/opt/maca/ucx/bin:/opt/mxdriver/bin:$PATH
+export TORCH_CUDA_ARCH_LIST=8.0
 ```
 
-`LD_LIBRARY_PATH` 让 Python 和构建产物找到沐曦运行时库（例如 `libmpi.so.40`）；非交互脚本不会自动执行 `~/.bashrc`，所以脚本中也要显式导出。
+`LD_LIBRARY_PATH` 让 Python 和构建产物找到沐曦运行时库（例如 `libmpi.so.40`）；`CUDA_HOME`、`cmake_maca` 路径和 `TORCH_CUDA_ARCH_LIST` 是 Phase 3/4 构建所需的环境；非交互脚本不会自动执行 `~/.bashrc`，所以脚本中也要显式导出。
 
 <a id="phase-3"></a>
 ## Phase 3 · 让 CMake 找到沐曦版 PyTorch 和工具链
@@ -481,9 +484,11 @@ grep -vE '^(deep_gemm|deep_ep)==' requirements/maca_private.txt \
   > /data/kernvane-private-torch213.txt
 
 python -m pip install --no-deps -r /data/kernvane-private-torch213.txt \
-  --extra-index-url https://repos.metax-tech.com/r/maca-pypi/simple \
-  --trusted-host repos.metax-tech.com
+  --extra-index-url https://repos.metax-tech.com/r/maca-pypi/simple
 ```
+
+> [!NOTE]
+> 这里保留 pip 默认的 HTTPS 证书校验，不使用 `--trusted-host`。如果遇到证书错误，请先检查容器时间、代理或 CA 证书配置；不建议通过关闭证书校验来长期绕过问题。
 
 这一步会下载数 GB 的算子 wheel（`flash_attn`、`triton`、`flashinfer`、`mamba_ssm` 等），网络慢时需要几分钟到十几分钟；`torch` 已满足会被跳过。完成后核对：
 
@@ -589,7 +594,7 @@ lmcache ... requires aiofile, which is not installed.
 
 权重放在 `/data/models/Qwen4-35B-A3B-INT8`，总大小约 79 GB（33 个 safetensors 分片）。确保 `/data` 剩余空间足够。
 
-下面的脚本与本次实际下载一致：从 ModelScope 文件 API 获取列表，用 `curl` 并发下载；已存在文件跳过，`.part` 断点续传，中断后重复执行即可继续。
+下面的脚本与本次实际下载一致：从 ModelScope 文件 API 获取列表，用 `curl` 并发下载；已存在文件跳过，`.part` 断点续传，中断后重复执行即可继续。`REV` 用于指定并固定模型版本；当前 ModelScope API 的默认值为 `master`，若平台提供固定 tag 或 commit，请替换成对应值。
 
 ```bash
 mkdir -p /data/models/Qwen4-35B-A3B-INT8
@@ -597,13 +602,15 @@ cat > /data/download_apsara.sh <<'EOS'
 #!/bin/bash
 set -u
 DEST=/data/models/Qwen4-35B-A3B-INT8
-BASE='https://www.modelscope.cn/models/Apsara-Stack/Qwen4-35B-A3B-INT8/resolve/master'
+REV="${REV:-master}"
+BASE="https://www.modelscope.cn/models/Apsara-Stack/Qwen4-35B-A3B-INT8/resolve/${REV}"
 LIST=/data/apsara_paths.txt
-python3 - <<'PY'
-import json, urllib.request
-api='https://www.modelscope.cn/api/v1/models/Apsara-Stack/Qwen4-35B-A3B-INT8/repo/files?Revision=master&Recursive=true'
-d=json.load(urllib.request.urlopen(api, timeout=60))['Data']['Files']
-open('/data/apsara_paths.txt','w').write('\n'.join(f['Path'] for f in d if f.get('Type')=='blob')+'\n')
+python3 - "$REV" <<'PY'
+import json, sys, urllib.request
+rev = sys.argv[1]
+api = f'https://www.modelscope.cn/api/v1/models/Apsara-Stack/Qwen4-35B-A3B-INT8/repo/files?Revision={rev}&Recursive=true'
+d = json.load(urllib.request.urlopen(api, timeout=60))['Data']['Files']
+open('/data/apsara_paths.txt', 'w').write('\n'.join(f['Path'] for f in d if f.get('Type') == 'blob') + '\n')
 PY
 export DEST BASE
 cat "$LIST" | xargs -P 6 -I{} bash -c '
@@ -621,7 +628,22 @@ setsid nohup /data/download_apsara.sh > /data/download_apsara.log 2>&1 < /dev/nu
 tail -f /data/download_apsara.log
 ```
 
-如果出现 `FAIL ...`，等脚本结束后再执行一次 `/data/download_apsara.sh`，它会跳过已完成文件并继续未完成分片。下载完成后检查完整性：
+如果出现 `FAIL ...`，等脚本结束后再执行一次 `/data/download_apsara.sh`，它会跳过已完成文件并继续未完成分片。下载完成后先校验索引文件哈希（本次核对版本），再检查分片完整性：
+
+```bash
+echo 'ae70b0c6e1dd860601a83bb75f2d6714d5c61dab981a79344c77ef5b4216ee85  /data/models/Qwen4-35B-A3B-INT8/model.safetensors.index.json' | sha256sum -c -
+```
+
+预期输出：
+
+```text
+/data/models/Qwen4-35B-A3B-INT8/model.safetensors.index.json: OK
+```
+
+> [!NOTE]
+> 上面的哈希来自本次 ModelScope 模型文件列表。若后续模型维护者更新了仓库而 `master` 指向新版本，哈希校验会失败；这能提醒你重新核对权重和 `config.json` 适配，而不是在不知情时换了模型。如果平台提供固定 tag/commit，使用 `REV=<固定版本> /data/download_apsara.sh` 可以进一步固定下载版本。
+
+再检查分片完整性：
 
 ```bash
 python3 - <<'PY'
@@ -726,6 +748,9 @@ quant: compressed-tensors
 ```
 
 > 这个 `model_type` 改写只是当前版本（transformers 5.20.2 + Kernvane `0f80501`）的兼容做法。以后 Kernvane 或 transformers 原生支持 `qwen4_moe` 后，应优先使用官方配置方式。
+
+> [!WARNING]
+> 后面的启动命令使用 `--trust-remote-code`。transformers/vLLM 会执行模型目录中的自定义 Python 代码（tokenizer/processor 等）；只对来源可信、并且已经核对文件列表和索引哈希的模型目录开启，不要把模型路径指向来源不明的目录。
 
 <a id="phase-5"></a>
 ## Phase 5 · 启动单卡 Qwen4 服务
@@ -899,9 +924,32 @@ content:  你好！我是千问，由阿里巴巴集团自主研发的大语言�
 
 看到非空 `content` 且 `finish_reason` 为 `stop`，说明从环境、构建、依赖、权重到 API 服务的整个链路已经跑通。
 
-### 6.3 关于 Python 客户端
+### 6.3 使用 OpenAI 客户端（可选）
 
-第一条请求用 `curl` 验证最直观，因为能直接看到 HTTP 状态码和原始 JSON。应用代码里可用 Python 的 `urllib.request` 或 `requests` 向同一个 URL `http://127.0.0.1:18000/v1/chat/completions` 发送相同 JSON，读取 `choices[0].message.content`；也可以用 OpenAI 兼容客户端，把 `base_url` 设为 `http://127.0.0.1:18000/v1`、`api_key` 设为占位字符串（本服务默认不校验 key）。
+<a id="python-client"></a>
+
+第一条请求用 `curl` 验证最直观，因为能直接看到 HTTP 状态码和原始 JSON。应用代码里也可以使用 OpenAI 兼容客户端访问同一个服务（本服务默认不校验 key，`api_key` 填占位字符串即可）：
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://127.0.0.1:18000/v1",
+    api_key="EMPTY",
+)
+
+response = client.chat.completions.create(
+    model="qwen4-35b-a3b",
+    messages=[{"role": "user", "content": "你好，请用一句话介绍你自己。"}],
+    max_tokens=128,
+    temperature=0,
+)
+
+print(response.choices[0].message.content)
+```
+
+> [!TIP]
+> 使用云端 GPU 时，请在同一个容器内运行上面的 Python 示例。如果希望从本地电脑访问服务，可以使用 SSH 端口转发。
 
 <a id="acceptance"></a>
 ## 验收清单

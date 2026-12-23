@@ -27,6 +27,8 @@
 
 平台镜像菜单可能随版本更新。选择的要点是：**一张 C550 64 GiB、Python 3.12、带 MACA SDK**；镜像里预装的 vLLM 版本不是最终运行版本，后续会在独立 venv 中安装 Kernvane 要求的 PyTorch。
 
+镜像菜单中的 `maca 3.9.0.1010` 是平台镜像标签，容器内 `mx-smi` 实测报告的 `MACA Version` 为 `3.9.0.31`。后续一切版本记录以容器内 `mx-smi` 和 `$MACA_PATH/Version.txt` 的输出为准。
+
 <a id="connect"></a>
 ## 2. 设置密码并连接
 
