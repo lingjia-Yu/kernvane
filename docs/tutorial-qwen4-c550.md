@@ -9,6 +9,7 @@
 | 章节 | 内容 | 完成后你会得到 |
 | --- | --- | --- |
 | [准备阶段](#prep) | 认识 Kernvane、明确目标与环境 | 知道要验证什么、需要什么资源 |
+| [Phase 0 · 准备 C550 容器并连接](#phase-0) | 选镜像、设置密码、SSH 登录（已有容器可跳过） | 进入云端的 C550 Linux 终端 |
 | [Phase 1 · 检查设备、源码和权重需求](#phase-1) | `mx-smi`、源码、`plan`、权重容量估算 | 确认 GPU 可用，知道需要 INT8 权重 |
 | [Phase 2 · 创建 PyTorch 环境并验证 GPU](#phase-2) | venv、Torch 2.13、矩阵乘法 | 一个能在 C550 上计算的 Python 环境 |
 | [Phase 3 · 让 CMake 找到沐曦版 PyTorch 和工具链](#phase-3) | `maca.cmake`、`cmake_maca` 包装脚本 | 能通过 Kernvane 构建的 CMake 兼容层 |
@@ -37,6 +38,34 @@
 | `kernvane_kernels` | `packages/kernvane-kernels/` | 独立的 C550 算子包 |
 
 > [Issue #72](https://github.com/ccf-ai-infra/kernvane/issues/72) 报告的单卡 Qwen4 数据（489K 冷 Prefill 28.99 s、32 并发峰值 1,134.2 tokens/s 等）是组内参考基线，不是本教程环境的实测成绩。本教程的目标是让系统能回答第一个问题，性能复测方法见 [How-to Guide](./how-to-qwen4-c550.md) 和 [Explanation](./explanation-kernvane.md)。
+
+<a id="phase-0"></a>
+## Phase 0 · 准备 C550 容器并连接（已有容器可跳过）
+
+**如果你已经有可用的 C550 容器和连接方式（Web 终端、SSH、VS Code Remote 等），直接跳过本节，从 Phase 1 开始。**
+
+以下以模力方舟为例：
+
+1. 打开「算力容器」，复用已有运行中的实例，或新建实例。本次选择：
+
+   | 项目 | 选择 |
+   | --- | --- |
+   | GPU | 沐曦 MetaX C550，64 GiB × 1 |
+   | 镜像菜单 | vLLM → 0.30.0 → Python 3.12 → maca 3.9.0.1010 |
+   | 系统 | Ubuntu 24.04.1 LTS，x86_64 |
+   | 工作目录 | `/data` |
+
+   平台镜像菜单可能更新；关键是确认：一张 C550 64 GiB、Python 3.12、带 MACA SDK。只有 `/root` 和 `/data` 是持久化目录，统一使用 `/data`；实例销毁时持久化目录也可能清空，重要文件请另存。
+
+2. 在实例列表点击「设置密码」设置容器密码，再点击同一行的 SSH 图标复制完整连接命令（保留用户名中的 `root+vm-` 部分）。在本地 PowerShell 执行，把尖括号内容替换为平台给出的值：
+
+   ```powershell
+   ssh -p <端口> <完整用户名>@<主机地址>
+   ```
+
+3. 首次连接会显示主机密钥指纹，核对一致后输入 `yes`，再输入刚设置的密码（屏幕不显示字符）。看到类似 `(base) root@容器名:/data#` 的提示符，就进入了远端 Bash。后续所有命令都在这个远端 Bash 中执行。
+
+4. 遇到 `Permission denied` 时核对实例、完整用户名和密码；出现主机密钥变更或 `bad signature` 警告时，先和平台确认主机身份。更详细的记录见[容器准备与登录记录](./qwen4-c550-setup.md)。
 
 <a id="phase-1"></a>
 ## Phase 1 · 检查设备、源码和权重需求

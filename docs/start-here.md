@@ -12,6 +12,7 @@
 
 **按阶段直接跳转（Tutorial）：**
 
+- [Phase 0 · 准备 C550 容器并连接（已有容器可跳过）](./tutorial-qwen4-c550.md#phase-0)
 - [Phase 1 · 检查设备、源码和权重需求](./tutorial-qwen4-c550.md#phase-1)
 - [Phase 2 · 创建 PyTorch 环境并验证 GPU](./tutorial-qwen4-c550.md#phase-2)
 - [Phase 3 · 让 CMake 找到沐曦版 PyTorch 和工具链](./tutorial-qwen4-c550.md#phase-3)
@@ -65,7 +66,7 @@ start-here.md（本页：总览与入口）
 
 ## 推荐阅读顺序
 
-1. 第一次接触：从 [Tutorial](./tutorial-qwen4-c550.md) 开始，按 Phase 1 → Phase 6 顺序执行。
+1. 第一次接触：从 [Tutorial](./tutorial-qwen4-c550.md) 开始，按 Phase 0 → Phase 6 顺序执行（已经连接好 C550 容器可从 Phase 1 开始）。
 2. 想直接跳到某个阶段：使用上方的阶段链接。
 3. 遇到报错、需要开完整基线或升级：查 [How-to Guide](./how-to-qwen4-c550.md)。
 4. 想知道这些优化为什么存在、项目难在哪里：读 [Explanation](./explanation-kernvane.md)。
