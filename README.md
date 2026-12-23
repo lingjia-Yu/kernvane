@@ -10,17 +10,13 @@ not an official MetaX release and not a fork of the vLLM core repository.
 
 [Performance Dashboard](https://ccf-ai-infra.github.io/kernvane/) | [Publication guide](docs/performance/README.md)
 
-## 开发者入门 · Getting Started
+## Getting Started
 
-第一次在沐曦 C550 上部署 Qwen4-35B-A3B，请从
-[Kernvane 开发者文档总览](docs/getting-started/start-here.md) 开始：
+New to Kernvane? Deploy your first Qwen4 inference service on a single MetaX C550, from environment setup to your first model response.
 
-- [Tutorial · 从源码到第一条回答](docs/getting-started/tutorial-qwen4-c550.md)：环境准备、构建、权重适配、单卡启动与首次推理
-- [How-to Guide · 完整基线、配置适配与排错](docs/getting-started/how-to-qwen4-c550.md)：启用完整基线与常见问题处理
-- [Explanation · Kernvane 的技术创新与工程难点](docs/getting-started/explanation-kernvane.md)：架构、优化原理与工程挑战
-- [容器准备与登录](docs/getting-started/qwen4-c550-setup.md)：选择 C550 容器镜像并通过 SSH 连接
+**[Start the deployment tutorial →](docs/getting-started/start-here.md)**
 
-**模型开发者**可先看 [Qwen4 单卡基线 #72](https://github.com/ccf-ai-infra/kernvane/issues/72)，该实验依赖特定权重和额外适配。
+[中文开发者入门指南](docs/getting-started/start-here.md) · [Performance Dashboard](https://ccf-ai-infra.github.io/kernvane/) · [Architecture & Optimizations](docs/getting-started/explanation-kernvane.md)
 
 ## Contents
 
@@ -40,7 +36,9 @@ not an official MetaX release and not a fork of the vLLM core repository.
 The engine keeps its own license and checks; the repository hooks exclude
 `engine/` so they do not rewrite imported source.
 
-## Quick start
+## Quick Start · Existing Environment
+
+For developers who already have a configured MetaX environment (MACA SDK, matching Torch, precompiled kernel dependencies, model weights, and an allocated GPU).
 
 All three wheels (`vllm`, `vllm-metax`, and `kernvane-kernels`) are built from
 the same commit, against the validated runtime in
