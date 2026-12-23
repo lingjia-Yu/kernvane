@@ -12,11 +12,10 @@ not an official MetaX release and not a fork of the vLLM core repository.
 
 ## Getting Started
 
-New to Kernvane? Deploy your first Qwen4 inference service on a single MetaX C550, from environment setup to your first model response.
+For a first deployment of Qwen4-35B-A3B on a MetaX C550, start with the
+[Kernvane getting-started guide](docs/getting-started/start-here.md).
 
-**[Start the deployment tutorial →](docs/getting-started/start-here.md)**
-
-[中文开发者入门指南](docs/getting-started/start-here.md) · [Performance Dashboard](https://ccf-ai-infra.github.io/kernvane/) · [Architecture & Optimizations](docs/getting-started/explanation-kernvane.md)
+**Model developers** can also check the [Qwen4 single-GPU baseline #72](https://github.com/ccf-ai-infra/kernvane/issues/72), which relies on specific weights and additional adaptations.
 
 ## Contents
 
@@ -36,9 +35,7 @@ New to Kernvane? Deploy your first Qwen4 inference service on a single MetaX C55
 The engine keeps its own license and checks; the repository hooks exclude
 `engine/` so they do not rewrite imported source.
 
-## Quick Start · Existing Environment
-
-For developers who already have a configured MetaX environment (MACA SDK, matching Torch, precompiled kernel dependencies, model weights, and an allocated GPU).
+## Quick start
 
 All three wheels (`vllm`, `vllm-metax`, and `kernvane-kernels`) are built from
 the same commit, against the validated runtime in
