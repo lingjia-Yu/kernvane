@@ -1,0 +1,112 @@
+{
+  "g32_block_mixed_vs_g16_int4": {
+    "g32_block_mixed_mean": 8.49202453914058,
+    "g16_int4_mean": 8.04206746290201,
+    "delta_pp": 0.4499570762385705,
+    "reaches_g16_int4": false
+  },
+  "g64_block_mixed_vs_g32_int4": {
+    "g64_block_mixed_mean": 9.394659207006756,
+    "g32_int4_mean": 9.171179044755787,
+    "delta_pp": 0.22348016225096856,
+    "reaches_g32_int4": false
+  },
+  "mixed_gain_by_group_size_independent_block": {
+    "16": {
+      "mean": 7.378181093777574,
+      "gain_vs_fixed_int4_sameG_pp": 0.6638863691244344,
+      "gain_vs_matrix_mixed_sameG_pp": 0.6600343089201336,
+      "bits_per_weight": 4.56256103515625,
+      "mean_fp4_weight_fraction": 0.33061176935831704
+    },
+    "32": {
+      "mean": 8.49202453914058,
+      "gain_vs_fixed_int4_sameG_pp": 0.679154505615207,
+      "gain_vs_matrix_mixed_sameG_pp": 0.6529265800627255,
+      "bits_per_weight": 4.28131103515625,
+      "mean_fp4_weight_fraction": 0.35781030654907225
+    },
+    "64": {
+      "mean": 9.394659207006756,
+      "gain_vs_fixed_int4_sameG_pp": 0.7500093700772347,
+      "gain_vs_matrix_mixed_sameG_pp": 0.610506040211392,
+      "bits_per_weight": 4.14068603515625,
+      "mean_fp4_weight_fraction": 0.41654129028320314
+    }
+  },
+  "block_level": [
+    {
+      "group_size": 16,
+      "n_matrices": 960,
+      "total_blocks": 62914560,
+      "total_fp4_blocks": 20800294,
+      "weighted_fp4_block_fraction": 0.33061176935831704,
+      "mean_fp4_block_fraction": 0.33061176935831704,
+      "weighted_mean_ratio_fp4": 3.119093987296443,
+      "weighted_mean_ratio_int4": 2.488680916713695,
+      "weighted_ratio_gap_fp4_minus_int4": 0.630413070582748,
+      "mean_ratio_gap_per_matrix": 0.6254178322851658,
+      "median_ratio_gap_per_matrix": 0.6110676527023315,
+      "mean_pearson_ratio_gain": 0.5185769774938279,
+      "median_pearson_ratio_gain": 0.5200897653924557,
+      "mean_spearman_ratio_gain": 0.4406493175557402,
+      "median_spearman_ratio_gain": 0.4346865126477071,
+      "weighted_top1_gain_share": 0.18892346768777413,
+      "weighted_top5_gain_share": 0.486669213867761,
+      "weighted_top10_gain_share": 0.6950781630421627,
+      "mean_top1_gain_share": 0.1816013586662701,
+      "mean_top5_gain_share": 0.481078516136216,
+      "mean_top10_gain_share": 0.692853874267753,
+      "total_gain_ss": 778.5797218680382
+    },
+    {
+      "group_size": 32,
+      "n_matrices": 960,
+      "total_blocks": 31457280,
+      "total_fp4_blocks": 11255739,
+      "weighted_fp4_block_fraction": 0.35781030654907225,
+      "mean_fp4_block_fraction": 0.35781030654907225,
+      "weighted_mean_ratio_fp4": 3.536361074049377,
+      "weighted_mean_ratio_int4": 2.812642743428319,
+      "weighted_ratio_gap_fp4_minus_int4": 0.723718330621058,
+      "mean_ratio_gap_per_matrix": 0.7111408246060212,
+      "median_ratio_gap_per_matrix": 0.6878551244735718,
+      "mean_pearson_ratio_gain": 0.6141515536125883,
+      "median_pearson_ratio_gain": 0.6103248001138777,
+      "mean_spearman_ratio_gain": 0.5083033492555233,
+      "median_spearman_ratio_gain": 0.49816289278305137,
+      "weighted_top1_gain_share": 0.1874981383295691,
+      "weighted_top5_gain_share": 0.4685590877053984,
+      "weighted_top10_gain_share": 0.6682633978430235,
+      "mean_top1_gain_share": 0.1775200246200893,
+      "mean_top5_gain_share": 0.46065848810778964,
+      "mean_top10_gain_share": 0.6658288416114715,
+      "total_gain_ss": 919.5481976568699
+    },
+    {
+      "group_size": 64,
+      "n_matrices": 960,
+      "total_blocks": 15728640,
+      "total_fp4_blocks": 6551628,
+      "weighted_fp4_block_fraction": 0.41654129028320314,
+      "mean_fp4_block_fraction": 0.41654129028320314,
+      "weighted_mean_ratio_fp4": 3.900165388465062,
+      "weighted_mean_ratio_int4": 3.106187667545096,
+      "weighted_ratio_gap_fp4_minus_int4": 0.7939777209199663,
+      "mean_ratio_gap_per_matrix": 0.7704875518878301,
+      "median_ratio_gap_per_matrix": 0.7362871170043945,
+      "mean_pearson_ratio_gain": 0.7025291817547391,
+      "median_pearson_ratio_gain": 0.7001168899977073,
+      "mean_spearman_ratio_gain": 0.5961271278331871,
+      "median_spearman_ratio_gain": 0.5861891293903052,
+      "weighted_top1_gain_share": 0.18029599405500202,
+      "weighted_top5_gain_share": 0.43891671469790633,
+      "weighted_top10_gain_share": 0.624145488340179,
+      "mean_top1_gain_share": 0.1691456036390931,
+      "mean_top5_gain_share": 0.4287701104224348,
+      "mean_top10_gain_share": 0.6208079545443209,
+      "total_gain_ss": 1134.7730428278446
+    }
+  ],
+  "signbit_validation": {}
+}

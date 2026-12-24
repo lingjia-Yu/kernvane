@@ -1,0 +1,11 @@
+{
+  "model_dir": "/mnt/moark-models/Qwen4-35B-A3B",
+  "output_root": "/data/experiments/issue89_weight_quant",
+  "torch_threads": 16,
+  "seed": 1234,
+  "notes": [
+    "Offline weight-only QDQ; no calibration dataset, no activation quantization, no inference, no GPU kernel.",
+    "Quantization groups are contiguous along K within each output channel (last dimension).",
+    "Reference values are copied from Issue #89 only for comparison; measured values are produced by this run."
+  ]
+}

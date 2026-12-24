@@ -1,0 +1,39 @@
+{
+  "regression_target": 12.076131,
+  "regression_reproduced": 12.076131122299865,
+  "regression_abs_diff": 1.2229986445788654e-07,
+  "regression_pass": true,
+  "mxfp4_dual_selected_large_blocks_sum": 203946,
+  "mxfp4_dual_selected_large_blocks_reference": 203946,
+  "mxfp4_dual_large_blocks_match": true,
+  "int4_vs_e2m1_g32_e4m3_five": {
+    "int4_wins": 31,
+    "e2m1_wins": 5,
+    "ties": 0,
+    "total": 36,
+    "int4_wins_reference": 31,
+    "match": true
+  },
+  "worst_matrix_method07": {
+    "layer": 39,
+    "expert": 137,
+    "projection": "gate",
+    "error": 9.808575308571822
+  },
+  "worst_matrix_method09": {
+    "layer": 39,
+    "expert": 137,
+    "projection": "gate",
+    "error": 10.599270608903828
+  },
+  "worst_matrix_method05": {
+    "layer": 39,
+    "expert": 137,
+    "projection": "gate",
+    "error": 12.076131122299865
+  },
+  "max_abs_diff_pp_all_methods": 4.9472091252056316e-05,
+  "threshold_pp": 0.01,
+  "methods_over_threshold": [],
+  "all_within_threshold": true
+}

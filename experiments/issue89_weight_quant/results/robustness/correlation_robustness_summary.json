@@ -1,0 +1,107 @@
+{
+  "all": {
+    "n": 960,
+    "delta_mean": -0.3814284455101216,
+    "delta_median": -0.46047050189506944,
+    "delta_std": 0.2863754530906696,
+    "int4_wins": 889,
+    "e2m1_wins": 71
+  },
+  "drop_L25_E0": {
+    "n": 957,
+    "delta_mean": -0.3876758804570345,
+    "delta_median": -0.46189537485242305,
+    "delta_std": 0.26221551415783967,
+    "int4_wins": 889,
+    "e2m1_wins": 68
+  },
+  "drop_L39": {
+    "n": 936,
+    "delta_mean": -0.3937645668131583,
+    "delta_median": -0.46527985702186303,
+    "delta_std": 0.2637961194266824,
+    "int4_wins": 877,
+    "e2m1_wins": 59
+  },
+  "drop_top1pct_abs_delta": {
+    "n": 950,
+    "delta_mean": -0.39750181961154674,
+    "delta_median": -0.46428890855751703,
+    "delta_std": 0.23644647414600745,
+    "int4_wins": 889,
+    "e2m1_wins": 61
+  },
+  "drop_top1pct_positive_delta": {
+    "n": 950,
+    "delta_mean": -0.39750181961154674,
+    "delta_median": -0.46428890855751703,
+    "delta_std": 0.23644647414600745,
+    "int4_wins": 889,
+    "e2m1_wins": 61
+  },
+  "dropped": {
+    "top1pct_abs_delta_n": 10,
+    "top1pct_abs_delta_locations": [
+      {
+        "layer": 25,
+        "expert": 0,
+        "projection": "gate",
+        "delta_error": 2.097093494118594
+      },
+      {
+        "layer": 25,
+        "expert": 0,
+        "projection": "up",
+        "delta_error": 1.9271249336925855
+      },
+      {
+        "layer": 39,
+        "expert": 42,
+        "projection": "down",
+        "delta_error": 1.2657561530883559
+      },
+      {
+        "layer": 18,
+        "expert": 0,
+        "projection": "gate",
+        "delta_error": 0.9849675805802658
+      },
+      {
+        "layer": 39,
+        "expert": 101,
+        "projection": "gate",
+        "delta_error": 0.9630210842086555
+      },
+      {
+        "layer": 39,
+        "expert": 42,
+        "projection": "gate",
+        "delta_error": 0.9102015699923189
+      },
+      {
+        "layer": 35,
+        "expert": 0,
+        "projection": "gate",
+        "delta_error": 0.8883474017696962
+      },
+      {
+        "layer": 39,
+        "expert": 189,
+        "projection": "gate",
+        "delta_error": 0.8179219436160885
+      },
+      {
+        "layer": 25,
+        "expert": 0,
+        "projection": "down",
+        "delta_error": 0.8102914798540812
+      },
+      {
+        "layer": 39,
+        "expert": 137,
+        "projection": "gate",
+        "delta_error": 0.7906953003320059
+      }
+    ]
+  }
+}

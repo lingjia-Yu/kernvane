@@ -1,0 +1,60 @@
+{
+  "issue": "https://github.com/ccf-ai-infra/kernvane/issues/89",
+  "experiment_title": "Qwen4-35B-A3B original BF16 routed-expert low-bit QDQ reconstruction error, sensitivity, and weight distribution analysis",
+  "model": {
+    "source": "Qwen/Qwen4-35B-A3B original BF16",
+    "local_dir": "/mnt/moark-models/Qwen4-35B-A3B",
+    "modelscope_revision_reference": "e1afcbda52244ae4d03ce71f34e151c7fb412037",
+    "index_sha256_reference": "0e83dee470bca51ebfd44394ac57cd7136e3ce497660af7c47c171348242e947"
+  },
+  "sampling": {
+    "reproduction": {
+      "layers": [0, 7, 14, 23, 32, 39],
+      "experts": [0, 137],
+      "projections": ["gate", "up", "down"],
+      "matrices": 36
+    },
+    "extended": {
+      "layers": "0..39",
+      "experts": [0, 17, 42, 73, 101, 137, 189, 255],
+      "projections": ["gate", "up", "down"],
+      "matrices": 960,
+      "note": "fixed expert IDs, not an unbiased random sample"
+    },
+    "ablation": {
+      "element_formats": ["e2m1", "int4_signed"],
+      "group_sizes": [16, 32, 64, 128],
+      "matrices": 36
+    }
+  },
+  "methods": {
+    "01": {"name": "sym_int8_row_fp32_max", "original_mean_percent": 0.9876, "original_gate_percent": 1.0936, "original_up_percent": 1.0415, "original_down_percent": 0.8277, "original_worst_percent": 1.5546},
+    "02": {"name": "sym_int4_g32_bf16_max", "original_mean_percent": 10.1885, "original_gate_percent": 10.2900, "original_up_percent": 10.1575, "original_down_percent": 10.1181, "original_worst_percent": 11.5872},
+    "03": {"name": "signed_int4_g32_e8m0_dual", "original_mean_percent": 13.6138, "original_gate_percent": 13.7480, "original_up_percent": 13.6178, "original_down_percent": 13.4755, "original_worst_percent": 15.1081},
+    "04": {"name": "mxfp4_e2m1_g32_e8m0_single", "original_mean_percent": 11.8137, "original_gate_percent": 11.8647, "original_up_percent": 11.8146, "original_down_percent": 11.7620, "original_worst_percent": 12.4715},
+    "05": {"name": "mxfp4_e2m1_g32_e8m0_dual", "original_mean_percent": 11.3950, "original_gate_percent": 11.4430, "original_up_percent": 11.3820, "original_down_percent": 11.3598, "original_worst_percent": 12.0761},
+    "06": {"name": "e2m1_g32_e4m3_max", "original_mean_percent": 10.1631, "original_gate_percent": 10.1734, "original_up_percent": 10.1598, "original_down_percent": 10.1560, "original_worst_percent": 10.3529},
+    "07": {"name": "e2m1_g32_e4m3_five", "original_mean_percent": 9.5575, "original_gate_percent": 9.5733, "original_up_percent": 9.5520, "original_down_percent": 9.5472, "original_worst_percent": 9.8086},
+    "08": {"name": "signed_int4_g32_e4m3_max", "original_mean_percent": 10.2495, "original_gate_percent": 10.3529, "original_up_percent": 10.2187, "original_down_percent": 10.1770, "original_worst_percent": 11.6623},
+    "09": {"name": "signed_int4_g32_e4m3_five", "original_mean_percent": 9.2664, "original_gate_percent": 9.3631, "original_up_percent": 9.2349, "original_down_percent": 9.2010, "original_worst_percent": 10.5993},
+    "10": {"name": "nvfp4like_e2m1_g16_e4m3_max", "original_mean_percent": 9.4469, "original_gate_percent": 9.4399, "original_up_percent": 9.4521, "original_down_percent": 9.4486, "original_worst_percent": 9.5214},
+    "11": {"name": "nvfp4like_e2m1_g16_e4m3_five", "original_mean_percent": 8.8056, "original_gate_percent": 8.8021, "original_up_percent": 8.8074, "original_down_percent": 8.8072, "original_worst_percent": 8.8521}
+  },
+  "core_methods_extended": ["01", "05", "07", "09", "11"],
+  "reproduction_checks": {
+    "regression_layer": 39,
+    "regression_expert": 137,
+    "regression_projection": "gate",
+    "regression_method": "05",
+    "regression_relative_l2_percent": 12.076131,
+    "mxfp4_dual_large_exponent_blocks": 203946,
+    "g32_e4m3_five_int4_wins_out_of_36": 31,
+    "g32_e4m3_five_worst_both_methods": {"layer": 39, "expert": 137, "projection": "gate"},
+    "preliminary_mean_diff_threshold_pp": 0.01
+  },
+  "resource_theory": {
+    "all_model_expert_weights": 32212254720,
+    "all_model_projection_matrices": 30720,
+    "projection_matrix_elements": 1048576
+  }
+}
